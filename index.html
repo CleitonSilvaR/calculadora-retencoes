@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora Retenções (PIS/COFINS/CSLL + IRRF)</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body { margin: 0; background: #f6f7fb; color: #111827; }
+    .wrap { max-width: 920px; margin: 32px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p.sub { margin: 0 0 18px; color: #6b7280; font-size: 14px; }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(12, 1fr); }
+    .field { grid-column: span 12; }
+    @media (min-width: 800px) {
+      .field.half { grid-column: span 6; }
+      .field.third { grid-column: span 4; }
+    }
+    label { display: block; font-size: 13px; color: #374151; margin: 0 0 6px; }
+    input, select {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+    }
+    input[readonly] { background: #f9fafb; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      border: 1px solid #e5e7eb;
+      background: #111827;
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform .02s ease, opacity .2s ease;
+      white-space: nowrap;
+    }
+    .btn.secondary { background: #fff; color: #111827; }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .pill {
+      display: inline-flex; gap: 10px; align-items: center;
+      padding: 10px 12px; border-radius: 12px;
+      background: #f3f4f6; border: 1px solid #e5e7eb;
+      font-size: 13px; color: #374151;
+    }
+    .hr { height: 1px; background: #e5e7eb; margin: 18px 0; }
+    .toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      background: rgba(17,24,39,.95); color: #fff; padding: 10px 12px;
+      border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .toast.show { opacity: 1; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Calculadora de Retenções</h1>
+      <p class="sub">
+        Informe o <strong>valor total da nota</strong>. A base de cálculo do PIS/COFINS é o mesmo valor.
+        Padrões: PIS <strong>0,65%</strong>, COFINS <strong>3,00%</strong>, IRRF <strong>1,5%</strong>, Retido PIS/COFINS/CSLL <strong>1,0%</strong>.
+      </p>
+
+      <div class="grid">
+        <div class="field half">
+          <label for="nota">Valor total da nota (R$)</label>
+          <input id="nota" inputmode="decimal" placeholder="Ex: 12000,00" />
+        </div>
+
+        <div class="field half">
+          <label for="tipoRetencao">Tipo de retenção do PIS/COFINS/CSLL</label>
+          <select id="tipoRetencao">
+            <option value="retido" selected>Retido</option>
+            <option value="nao_retido">Não retido</option>
+          </select>
+        </div>
+
+        <div class="field third">
+          <label for="aliqPis">PIS - Alíquota (%)</label>
+          <input id="aliqPis" inputmode="decimal" value="0,65" />
+        </div>
+
+        <div class="field third">
+          <label for="aliqCofins">COFINS - Alíquota (%)</label>
+          <input id="aliqCofins" inputmode="decimal" value="3,00" />
+        </div>
+
+        <div class="field third">
+          <label for="basePisCofins">BC PIS/COFINS (R$)</label>
+          <input id="basePisCofins" readonly />
+        </div>
+
+        <div class="field half">
+          <label for="valorPis">PIS - Valor do imposto (R$)</label>
+          <div class="row">
+            <input id="valorPis" readonly />
+            <button class="btn secondary" type="button" data-copy="#valorPis">Copiar</button>
+          </div>
+        </div>
+
+        <div class="field half">
+          <label for="valorCofins">COFINS - Valor do imposto (R$)</label>
+          <div class="row">
+            <input id="valorCofins" readonly />
+            <button class="btn secondary" type="button" data-copy="#valorCofins">Copiar</button>
+          </div>
+        </div>
+
+        <div class="field half">
+          <label for="valorIrrf">Valor Retido IRRF (R$) — (nota × 1,5%)</label>
+          <div class="row">
+            <input id="valorIrrf" readonly />
+            <button class="btn secondary" type="button" data-copy="#valorIrrf">Copiar</button>
+          </div>
+        </div>
+
+        <div class="field half">
+          <label for="valorRetidoPisCofinsCsll">Valor Retido PIS/COFINS/CSLL (R$) — (nota × 1,0%)</label>
+          <div class="row">
+            <input id="valorRetidoPisCofinsCsll" readonly />
+            <button class="btn secondary" type="button" data-copy="#valorRetidoPisCofinsCsll">Copiar</button>
+          </div>
+        </div>
+
+        <div class="field half">
+          <label for="valorRetidoCp">Valor Retido CP (R$)</label>
+          <input id="valorRetidoCp" readonly value="0,00" />
+        </div>
+
+        <div class="field half" style="display:flex; gap:10px; align-items:flex-end; justify-content:flex-end;">
+          <button class="btn" id="btnCalcular" type="button">Calcular</button>
+          <button class="btn secondary" id="btnCopiarTudo" type="button">Copiar tudo</button>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="pill">
+        <span>Formato de cópia:</span>
+        <span class="mono" id="previewCopy">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+
+    const notaEl = $("#nota");
+    const tipoEl = $("#tipoRetencao");
+    const aliqPisEl = $("#aliqPis");
+    const aliqCofinsEl = $("#aliqCofins");
+
+    const baseEl = $("#basePisCofins");
+    const pisEl = $("#valorPis");
+    const cofinsEl = $("#valorCofins");
+    const irrfEl = $("#valorIrrf");
+    const retidoPisCofinsCsllEl = $("#valorRetidoPisCofinsCsll");
+    const cpEl = $("#valorRetidoCp");
+    const previewCopyEl = $("#previewCopy");
+
+    const toastEl = $("#toast");
+    const btnCalcular = $("#btnCalcular");
+    const btnCopiarTudo = $("#btnCopiarTudo");
+
+    const IRRF_ALIQ = 1.5;
+    const RETIDO_PIS_COFINS_CSLL_ALIQ = 1.0;
+
+    function showToast(msg) {
+      toastEl.textContent = msg || "Copiado!";
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1200);
+    }
+
+    // Aceita "12.000,00", "12000,00", "12000.00"
+    function parseBRNumber(input) {
+      if (input == null) return 0;
+      const s = String(input).trim();
+      if (!s) return 0;
+      const normalized = s
+        .replace(/\s/g, "")
+        .replace(/\./g, "")
+        .replace(",", ".");
+      const n = Number(normalized);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function toBRL(n) {
+      const value = Number.isFinite(n) ? n : 0;
+      return value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function round2(n) {
+      return Math.round((n + Number.EPSILON) * 100) / 100;
+    }
+
+    function calculate() {
+      const nota = parseBRNumber(notaEl.value);
+      const tipo = tipoEl.value; // retido | nao_retido
+
+      const aliqPis = parseBRNumber(aliqPisEl.value);
+      const aliqCofins = parseBRNumber(aliqCofinsEl.value);
+
+      const base = nota; // conforme sua regra: base repete o valor da nota
+      baseEl.value = toBRL(base);
+
+      const pis = round2(base * (aliqPis / 100));
+      const cofins = round2(base * (aliqCofins / 100));
+
+      // Se "Não retido", zera o valor retido PIS/COFINS/CSLL (mantém PIS/COFINS calculados)
+      const irrf = round2(base * (IRRF_ALIQ / 100));
+      const retidoPisCofinsCsll = (tipo === "retido")
+        ? round2(base * (RETIDO_PIS_COFINS_CSLL_ALIQ / 100))
+        : 0;
+
+      pisEl.value = toBRL(pis);
+      cofinsEl.value = toBRL(cofins);
+      irrfEl.value = toBRL(irrf);
+      retidoPisCofinsCsllEl.value = toBRL(retidoPisCofinsCsll);
+      cpEl.value = toBRL(0);
+
+      const preview = [
+        `BC PIS/COFINS: R$ ${toBRL(base)}`,
+        `PIS (${toBRL(aliqPis)}%): R$ ${toBRL(pis)}`,
+        `COFINS (${toBRL(aliqCofins)}%): R$ ${toBRL(cofins)}`,
+        `IRRF (${toBRL(IRRF_ALIQ)}%): R$ ${toBRL(irrf)}`,
+        `Retido PIS/COFINS/CSLL (${toBRL(RETIDO_PIS_COFINS_CSLL_ALIQ)}%): R$ ${toBRL(retidoPisCofinsCsll)}`,
+        `Retido CP: R$ ${toBRL(0)}`
+      ].join(" | ");
+
+      previewCopyEl.textContent = preview;
+      btnCopiarTudo.disabled = nota <= 0;
+    }
+
+    async function copyText(text) {
+      const value = String(text ?? "");
+      try {
+        await navigator.clipboard.writeText(value);
+        showToast("Copiado!");
+        return;
+      } catch (_) {
+        // fallback
+      }
+      const ta = document.createElement("textarea");
+      ta.value = value;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copiado!");
+      } catch (e) {
+        showToast("Não foi possível copiar.");
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    // Eventos
+    btnCalcular.addEventListener("click", calculate);
+    btnCopiarTudo.addEventListener("click", () => copyText(previewCopyEl.textContent));
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-copy]");
+      if (!btn) return;
+      const sel = btn.getAttribute("data-copy");
+      const el = document.querySelector(sel);
+      if (!el) return;
+      copyText(el.value);
+    });
+
+    // Calcula automaticamente ao digitar (leve debounce)
+    let t;
+    ["input", "change"].forEach(evt => {
+      notaEl.addEventListener(evt, () => { clearTimeout(t); t = setTimeout(calculate, 200); });
+      aliqPisEl.addEventListener(evt, () => { clearTimeout(t); t = setTimeout(calculate, 200); });
+      aliqCofinsEl.addEventListener(evt, () => { clearTimeout(t); t = setTimeout(calculate, 200); });
+      tipoEl.addEventListener(evt, () => { clearTimeout(t); t = setTimeout(calculate, 50); });
+    });
+
+    // Inicial
+    calculate();
+  </script>
+</body>
+</html>
