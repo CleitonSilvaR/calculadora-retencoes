@@ -7,15 +7,16 @@
   <style>
     :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
     body { margin: 0; background: #f6f7fb; color: #111827; }
-    .wrap { max-width: 920px; margin: 32px auto; padding: 0 16px; }
+    .wrap { max-width: 980px; margin: 32px auto; padding: 0 16px; }
     .card { background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 20px; }
     h1 { margin: 0 0 6px; font-size: 22px; }
-    p.sub { margin: 0 0 18px; color: #6b7280; font-size: 14px; }
+    p.sub { margin: 0 0 18px; color: #6b7280; font-size: 14px; line-height: 1.4; }
     .grid { display: grid; gap: 14px; grid-template-columns: repeat(12, 1fr); }
     .field { grid-column: span 12; }
-    @media (min-width: 800px) {
+    @media (min-width: 900px) {
       .field.half { grid-column: span 6; }
       .field.third { grid-column: span 4; }
+      .field.quarter { grid-column: span 3; }
     }
     label { display: block; font-size: 13px; color: #374151; margin: 0 0 6px; }
     input, select {
@@ -49,6 +50,8 @@
       padding: 10px 12px; border-radius: 12px;
       background: #f3f4f6; border: 1px solid #e5e7eb;
       font-size: 13px; color: #374151;
+      width: 100%;
+      box-sizing: border-box;
     }
     .hr { height: 1px; background: #e5e7eb; margin: 18px 0; }
     .toast {
@@ -59,6 +62,24 @@
     }
     .toast.show { opacity: 1; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      color: #111827;
+      text-transform: uppercase;
+    }
+    .hint { font-size: 12px; color: #6b7280; margin-top: 6px; }
+    .radio-row { display:flex; gap:14px; align-items:center; flex-wrap: wrap; }
+    .radio {
+      display:flex; gap:8px; align-items:center;
+      border:1px solid #e5e7eb; background:#fff;
+      border-radius: 999px; padding: 8px 10px;
+      cursor: pointer; user-select:none;
+    }
+    .radio input { width: auto; }
+    .muted { color:#6b7280; }
   </style>
 </head>
 
@@ -67,37 +88,64 @@
     <div class="card">
       <h1>Calculadora de Retenções</h1>
       <p class="sub">
-        Informe o <strong>valor total da nota</strong>. A base de cálculo do PIS/COFINS é o mesmo valor.
+        Informe o <strong>valor total da nota</strong>. A <strong>BC PIS/COFINS</strong> será o mesmo valor.
         Padrões: PIS <strong>0,65%</strong>, COFINS <strong>3,00%</strong>, IRRF <strong>1,5%</strong>, Retido PIS/COFINS/CSLL <strong>1,0%</strong>.
       </p>
+
+      <div class="section-title">Tributação Federal</div>
 
       <div class="grid">
         <div class="field half">
           <label for="nota">Valor total da nota (R$)</label>
-          <input id="nota" inputmode="decimal" placeholder="Ex: 12000,00" />
+          <div class="row">
+            <input id="nota" inputmode="decimal" placeholder="Ex: 12000,00" />
+            <button class="btn secondary" type="button" data-copy="#nota">Copiar</button>
+          </div>
         </div>
 
         <div class="field half">
-          <label for="tipoRetencao">Tipo de retenção do PIS/COFINS/CSLL</label>
-          <select id="tipoRetencao">
-            <option value="retido" selected>Retido</option>
-            <option value="nao_retido">Não retido</option>
-          </select>
+          <label for="sitTribPisCofins">Situação Tributária do PIS/COFINS</label>
+          <div class="row">
+            <select id="sitTribPisCofins" data-copy-mode="text">
+              <option value="01" selected>01 - Operação Tributável com Alíquota Básica</option>
+              <option value="02">02 - Operação Tributável com Alíquota Diferenciada</option>
+              <option value="03">03 - Operação Tributável com Alíquota por Unidade de Medida</option>
+              <option value="04">04 - Operação Tributável Monofásica (Revenda)</option>
+              <option value="05">05 - Operação Tributável por Substituição Tributária</option>
+              <option value="06">06 - Operação Tributável a Alíquota Zero</option>
+              <option value="07">07 - Operação Isenta</option>
+              <option value="08">08 - Operação sem Incidência</option>
+              <option value="09">09 - Operação com Suspensão</option>
+              <option value="49">49 - Outras Operações de Saída</option>
+              <option value="99">99 - Outras Operações</option>
+            </select>
+            <button class="btn secondary" type="button" data-copy="#sitTribPisCofins">Copiar</button>
+          </div>
+          <div class="hint">O botão copia o texto selecionado (ex.: “01 - Operação Tributável com Alíquota Básica”).</div>
         </div>
 
         <div class="field third">
           <label for="aliqPis">PIS - Alíquota (%)</label>
-          <input id="aliqPis" inputmode="decimal" value="0,65" />
+          <div class="row">
+            <input id="aliqPis" inputmode="decimal" value="0,65" />
+            <button class="btn secondary" type="button" data-copy="#aliqPis">Copiar</button>
+          </div>
         </div>
 
         <div class="field third">
           <label for="aliqCofins">COFINS - Alíquota (%)</label>
-          <input id="aliqCofins" inputmode="decimal" value="3,00" />
+          <div class="row">
+            <input id="aliqCofins" inputmode="decimal" value="3,00" />
+            <button class="btn secondary" type="button" data-copy="#aliqCofins">Copiar</button>
+          </div>
         </div>
 
         <div class="field third">
           <label for="basePisCofins">BC PIS/COFINS (R$)</label>
-          <input id="basePisCofins" readonly />
+          <div class="row">
+            <input id="basePisCofins" readonly />
+            <button class="btn secondary" type="button" data-copy="#basePisCofins">Copiar</button>
+          </div>
         </div>
 
         <div class="field half">
@@ -105,6 +153,14 @@
           <div class="row">
             <input id="valorPis" readonly />
             <button class="btn secondary" type="button" data-copy="#valorPis">Copiar</button>
+          </div>
+        </div>
+
+        <div class="field half">
+          <label for="valorPisDebito">PIS - Débito Apuração Própria (R$)</label>
+          <div class="row">
+            <input id="valorPisDebito" readonly />
+            <button class="btn secondary" type="button" data-copy="#valorPisDebito">Copiar</button>
           </div>
         </div>
 
@@ -117,7 +173,26 @@
         </div>
 
         <div class="field half">
-          <label for="valorIrrf">Valor Retido IRRF (R$) — (nota × 1,5%)</label>
+          <label for="valorCofinsDebito">COFINS - Débito Apuração Própria (R$)</label>
+          <div class="row">
+            <input id="valorCofinsDebito" readonly />
+            <button class="btn secondary" type="button" data-copy="#valorCofinsDebito">Copiar</button>
+          </div>
+        </div>
+
+        <div class="field half">
+          <label for="tipoRetencao">Tipo de retenção do PIS/COFINS/CSLL</label>
+          <div class="row">
+            <select id="tipoRetencao" data-copy-mode="text">
+              <option value="retido" selected>PIS/COFINS/CSLL Retidos</option>
+              <option value="nao_retido">Não retido</option>
+            </select>
+            <button class="btn secondary" type="button" data-copy="#tipoRetencao">Copiar</button>
+          </div>
+        </div>
+
+        <div class="field half">
+          <label for="valorIrrf">IRRF (R$) — (nota × 1,5%)</label>
           <div class="row">
             <input id="valorIrrf" readonly />
             <button class="btn secondary" type="button" data-copy="#valorIrrf">Copiar</button>
@@ -125,7 +200,7 @@
         </div>
 
         <div class="field half">
-          <label for="valorRetidoPisCofinsCsll">Valor Retido PIS/COFINS/CSLL (R$) — (nota × 1,0%)</label>
+          <label for="valorRetidoPisCofinsCsll">Contribuições Sociais - Retidas (R$) — (nota × 1,0%)</label>
           <div class="row">
             <input id="valorRetidoPisCofinsCsll" readonly />
             <button class="btn secondary" type="button" data-copy="#valorRetidoPisCofinsCsll">Copiar</button>
@@ -133,8 +208,12 @@
         </div>
 
         <div class="field half">
-          <label for="valorRetidoCp">Valor Retido CP (R$)</label>
-          <input id="valorRetidoCp" readonly value="0,00" />
+          <label for="valorRetidoCp">Contribuição Previdenciária - Retida (R$)</label>
+          <div class="row">
+            <input id="valorRetidoCp" inputmode="decimal" value="0,00" />
+            <button class="btn secondary" type="button" data-copy="#valorRetidoCp">Copiar</button>
+          </div>
+          <div class="hint">Deixei editável (alguns casos têm retenção de INSS). Se não usar, mantenha 0,00.</div>
         </div>
 
         <div class="field half" style="display:flex; gap:10px; align-items:flex-end; justify-content:flex-end;">
@@ -145,9 +224,54 @@
 
       <div class="hr"></div>
 
-      <div class="pill">
-        <span>Formato de cópia:</span>
-        <span class="mono" id="previewCopy">—</span>
+      <div class="section-title">Valor aproximado dos tributos</div>
+
+      <div class="grid">
+        <div class="field">
+          <div class="radio-row">
+            <label class="radio">
+              <input type="radio" name="modoTributos" value="valor" id="modoValor" />
+              <span>Preencher os valores monetários em cada NFS-e emitida</span>
+            </label>
+
+            <label class="radio">
+              <input type="radio" name="modoTributos" value="percentual" id="modoPercentual" checked />
+              <span>Configurar os valores percentuais correspondentes</span>
+            </label>
+          </div>
+          <div class="hint">Ao mudar o modo, os campos abaixo alternam entre <strong>%</strong> e <strong>R$</strong> (os valores são só informativos).</div>
+        </div>
+
+        <div class="field third">
+          <label for="tribFederal">Federal</label>
+          <div class="row">
+            <input id="tribFederal" inputmode="decimal" value="27,65" />
+            <button class="btn secondary" type="button" data-copy="#tribFederal">Copiar</button>
+          </div>
+        </div>
+
+        <div class="field third">
+          <label for="tribEstadual">Estadual</label>
+          <div class="row">
+            <input id="tribEstadual" inputmode="decimal" value="0,00" />
+            <button class="btn secondary" type="button" data-copy="#tribEstadual">Copiar</button>
+          </div>
+        </div>
+
+        <div class="field third">
+          <label for="tribMunicipal">Municipal</label>
+          <div class="row">
+            <input id="tribMunicipal" inputmode="decimal" value="2,00" />
+            <button class="btn secondary" type="button" data-copy="#tribMunicipal">Copiar</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="pill">
+            <span class="muted">Formato de cópia:</span>
+            <span class="mono" id="previewCopy">—</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -157,23 +281,38 @@
   <script>
     const $ = (sel) => document.querySelector(sel);
 
+    // Inputs/Selects
     const notaEl = $("#nota");
+    const sitTribEl = $("#sitTribPisCofins");
     const tipoEl = $("#tipoRetencao");
     const aliqPisEl = $("#aliqPis");
     const aliqCofinsEl = $("#aliqCofins");
 
+    // Calculados
     const baseEl = $("#basePisCofins");
     const pisEl = $("#valorPis");
+    const pisDebitoEl = $("#valorPisDebito");
     const cofinsEl = $("#valorCofins");
+    const cofinsDebitoEl = $("#valorCofinsDebito");
+
     const irrfEl = $("#valorIrrf");
     const retidoPisCofinsCsllEl = $("#valorRetidoPisCofinsCsll");
     const cpEl = $("#valorRetidoCp");
-    const previewCopyEl = $("#previewCopy");
 
+    // Tributos aprox
+    const modoValorEl = $("#modoValor");
+    const modoPercentualEl = $("#modoPercentual");
+    const tribFederalEl = $("#tribFederal");
+    const tribEstadualEl = $("#tribEstadual");
+    const tribMunicipalEl = $("#tribMunicipal");
+
+    // UI
+    const previewCopyEl = $("#previewCopy");
     const toastEl = $("#toast");
     const btnCalcular = $("#btnCalcular");
     const btnCopiarTudo = $("#btnCopiarTudo");
 
+    // Padrões
     const IRRF_ALIQ = 1.5;
     const RETIDO_PIS_COFINS_CSLL_ALIQ = 1.0;
 
@@ -196,13 +335,25 @@
       return Number.isFinite(n) ? n : 0;
     }
 
-    function toBRL(n) {
+    function toBR(n, digits = 2) {
       const value = Number.isFinite(n) ? n : 0;
-      return value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return value.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
     }
 
     function round2(n) {
       return Math.round((n + Number.EPSILON) * 100) / 100;
+    }
+
+    function getTribMode() {
+      return modoValorEl.checked ? "valor" : "percentual";
+    }
+
+    function setTribPlaceholders() {
+      const mode = getTribMode();
+      const suffix = mode === "valor" ? " (R$)" : " (%)";
+      document.querySelector('label[for="tribFederal"]').textContent = "Federal" + suffix;
+      document.querySelector('label[for="tribEstadual"]').textContent = "Estadual" + suffix;
+      document.querySelector('label[for="tribMunicipal"]').textContent = "Municipal" + suffix;
     }
 
     function calculate() {
@@ -212,31 +363,52 @@
       const aliqPis = parseBRNumber(aliqPisEl.value);
       const aliqCofins = parseBRNumber(aliqCofinsEl.value);
 
-      const base = nota; // conforme sua regra: base repete o valor da nota
-      baseEl.value = toBRL(base);
+      const base = nota; // BC = nota
+      baseEl.value = toBR(base);
 
       const pis = round2(base * (aliqPis / 100));
       const cofins = round2(base * (aliqCofins / 100));
 
-      // Se "Não retido", zera o valor retido PIS/COFINS/CSLL (mantém PIS/COFINS calculados)
+      // Débito apuração própria: normalmente o mesmo valor apurado
+      const pisDebito = pis;
+      const cofinsDebito = cofins;
+
       const irrf = round2(base * (IRRF_ALIQ / 100));
       const retidoPisCofinsCsll = (tipo === "retido")
         ? round2(base * (RETIDO_PIS_COFINS_CSLL_ALIQ / 100))
         : 0;
 
-      pisEl.value = toBRL(pis);
-      cofinsEl.value = toBRL(cofins);
-      irrfEl.value = toBRL(irrf);
-      retidoPisCofinsCsllEl.value = toBRL(retidoPisCofinsCsll);
-      cpEl.value = toBRL(0);
+      pisEl.value = toBR(pis);
+      pisDebitoEl.value = toBR(pisDebito);
+      cofinsEl.value = toBR(cofins);
+      cofinsDebitoEl.value = toBR(cofinsDebito);
+
+      irrfEl.value = toBR(irrf);
+      retidoPisCofinsCsllEl.value = toBR(retidoPisCofinsCsll);
+
+      // CP fica como o usuário digitar (só normaliza se for vazio)
+      const cp = parseBRNumber(cpEl.value);
+      cpEl.value = toBR(cp);
+
+      const sitTribTxt = sitTribEl.options[sitTribEl.selectedIndex]?.text ?? "";
+      const tipoTxt = tipoEl.options[tipoEl.selectedIndex]?.text ?? "";
+
+      const tribMode = getTribMode();
+      const tribFederal = tribFederalEl.value || "0,00";
+      const tribEstadual = tribEstadualEl.value || "0,00";
+      const tribMunicipal = tribMunicipalEl.value || "0,00";
+      const tribSuffix = tribMode === "valor" ? "R$" : "%";
 
       const preview = [
-        `BC PIS/COFINS: R$ ${toBRL(base)}`,
-        `PIS (${toBRL(aliqPis)}%): R$ ${toBRL(pis)}`,
-        `COFINS (${toBRL(aliqCofins)}%): R$ ${toBRL(cofins)}`,
-        `IRRF (${toBRL(IRRF_ALIQ)}%): R$ ${toBRL(irrf)}`,
-        `Retido PIS/COFINS/CSLL (${toBRL(RETIDO_PIS_COFINS_CSLL_ALIQ)}%): R$ ${toBRL(retidoPisCofinsCsll)}`,
-        `Retido CP: R$ ${toBRL(0)}`
+        `Sit. Trib. PIS/COFINS: ${sitTribTxt}`,
+        `BC PIS/COFINS: R$ ${toBR(base)}`,
+        `PIS (${toBR(aliqPis)}%): R$ ${toBR(pis)} | Débito: R$ ${toBR(pisDebito)}`,
+        `COFINS (${toBR(aliqCofins)}%): R$ ${toBR(cofins)} | Débito: R$ ${toBR(cofinsDebito)}`,
+        `Tipo retenção: ${tipoTxt}`,
+        `IRRF (${toBR(IRRF_ALIQ)}%): R$ ${toBR(irrf)}`,
+        `Contrib. Sociais Retidas (1,00%): R$ ${toBR(retidoPisCofinsCsll)}`,
+        `CP Retida: R$ ${toBR(cp)}`,
+        `Tributos aprox. (modo ${tribMode}): Federal ${tribSuffix} ${tribFederal} | Estadual ${tribSuffix} ${tribEstadual} | Municipal ${tribSuffix} ${tribMunicipal}`
       ].join(" | ");
 
       previewCopyEl.textContent = preview;
@@ -249,9 +421,7 @@
         await navigator.clipboard.writeText(value);
         showToast("Copiado!");
         return;
-      } catch (_) {
-        // fallback
-      }
+      } catch (_) {}
       const ta = document.createElement("textarea");
       ta.value = value;
       ta.style.position = "fixed";
@@ -268,6 +438,21 @@
       }
     }
 
+    function getCopyValue(el) {
+      if (!el) return "";
+      const tag = (el.tagName || "").toLowerCase();
+
+      if (tag === "select") {
+        const mode = el.getAttribute("data-copy-mode");
+        if (mode === "value") return el.value;
+        // padrão: texto selecionado
+        return el.options[el.selectedIndex]?.text ?? el.value ?? "";
+      }
+
+      // input / textarea
+      return el.value ?? "";
+    }
+
     // Eventos
     btnCalcular.addEventListener("click", calculate);
     btnCopiarTudo.addEventListener("click", () => copyText(previewCopyEl.textContent));
@@ -278,19 +463,35 @@
       const sel = btn.getAttribute("data-copy");
       const el = document.querySelector(sel);
       if (!el) return;
-      copyText(el.value);
+      copyText(getCopyValue(el));
     });
 
-    // Calcula automaticamente ao digitar (leve debounce)
+    // recalcular ao digitar (debounce)
     let t;
-    ["input", "change"].forEach(evt => {
-      notaEl.addEventListener(evt, () => { clearTimeout(t); t = setTimeout(calculate, 200); });
-      aliqPisEl.addEventListener(evt, () => { clearTimeout(t); t = setTimeout(calculate, 200); });
-      aliqCofinsEl.addEventListener(evt, () => { clearTimeout(t); t = setTimeout(calculate, 200); });
-      tipoEl.addEventListener(evt, () => { clearTimeout(t); t = setTimeout(calculate, 50); });
+    function scheduleCalc(ms = 200) {
+      clearTimeout(t);
+      t = setTimeout(calculate, ms);
+    }
+
+    [
+      notaEl, aliqPisEl, aliqCofinsEl, tipoEl, sitTribEl,
+      cpEl, tribFederalEl, tribEstadualEl, tribMunicipalEl
+    ].forEach((el) => {
+      ["input", "change"].forEach((evt) => {
+        el.addEventListener(evt, () => scheduleCalc(evt === "change" ? 50 : 200));
+      });
+    });
+
+    // Modo tributos aprox
+    [modoValorEl, modoPercentualEl].forEach((el) => {
+      el.addEventListener("change", () => {
+        setTribPlaceholders();
+        scheduleCalc(50);
+      });
     });
 
     // Inicial
+    setTribPlaceholders();
     calculate();
   </script>
 </body>
